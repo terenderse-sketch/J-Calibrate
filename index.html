@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>J-Calibrate — Enterprise Decision Intelligence</title>
+<meta name="description" content="ERP systems manage operations. J-Calibrate manages decisions." />
+<style>
+  :root {
+    --void: #0e0407;
+    --bordeaux: #1c0810;
+    --bordeaux-deep: #2a0d17;
+    --bone: #f3ede9;
+    --bone-dim: #cfc4bf;
+    --hairline: rgba(243, 237, 233, 0.1);
+    --glass-strong: rgba(255, 255, 255, 0.09);
+    --ease: cubic-bezier(0.16, 0.84, 0.44, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { background: var(--void); scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--bone);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: var(--bone); color: var(--bordeaux); }
+
+  a { color: inherit; text-decoration: none; }
+
+  .glass {
+    background: linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02) 55%, rgba(255,255,255,0.05));
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    border: 1px solid var(--hairline);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 12px rgba(0,0,0,0.25), 0 20px 60px -20px rgba(0,0,0,0.65);
+  }
+
+  .chrome-text {
+    background: linear-gradient(180deg, #ffffff 0%, #cfc9c6 45%, #8f8884 55%, #d9d4d1 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ---------- NAV ---------- */
+  nav.floater {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    height: 52px;
+    padding: 0 20px;
+    border-radius: 999px;
+    overflow: hidden;
+    width: 148px;
+    transition: width 0.55s var(--ease), opacity 0.5s ease;
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  nav.floater.visible { opacity: 1; pointer-events: auto; }
+  nav.floater:hover { width: 560px; }
+  @media (max-width: 640px) {
+    nav.floater:hover { width: 92vw; }
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-left: 24px;
+    opacity: 0;
+    transition: opacity 0.3s ease 0.15s;
+  }
+  nav.floater:hover .nav-links { opacity: 1; }
+
+  .nav-links a { font-size: 13px; color: var(--bone-dim); transition: color 0.3s; }
+  .nav-links a:hover { color: var(--bone); }
+  .nav-cta {
+    background: var(--bone);
+    color: var(--bordeaux) !important;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 13px;
+  }
+  @media (max-width: 900px) {
+    .nav-links a:nth-child(n+4):not(.nav-cta) { display: none; }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    position: relative;
+    height: 190vh;
+  }
+  .hero-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hidden-field {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    place-items: center;
+    opacity: 0.035;
+  }
+  .hidden-field span {
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--bone);
+  }
+  .spotlight-field {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    place-items: center;
+    opacity: 0.22;
+    -webkit-mask-image: radial-gradient(circle 220px at var(--mx, 50%) var(--my, 50%), black 0%, transparent 75%);
+    mask-image: radial-gradient(circle 220px at var(--mx, 50%) var(--my, 50%), black 0%, transparent 75%);
+  }
+  .spotlight-field span {
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--bone);
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 0%, var(--void) 78%);
+  }
+  .hero-logo {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    will-change: transform, opacity;
+  }
+  .hero-logo svg { width: 76px; height: 76px; }
+  .hero-logo .wordmark { font-size: 48px; font-weight: 500; letter-spacing: 0.01em; }
+  @media (min-width: 768px) {
+    .hero-logo svg { width: 88px; height: 88px; }
+    .hero-logo .wordmark { font-size: 64px; }
+  }
+
+  .scroll-cue {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: var(--bone-dim);
+    z-index: 2;
+  }
+  .scroll-cue span.label { font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; }
+  .scroll-cue .arrow { animation: bob 1.8s ease-in-out infinite; font-size: 18px; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+  /* ---------- SECTIONS ---------- */
+  section.block {
+    position: relative;
+    border-top: 1px solid var(--hairline);
+    padding: 160px 24px;
+  }
+  @media (max-width: 640px) { section.block { padding: 100px 20px; } }
+  .bg-void { background: var(--void); }
+  .bg-bordeaux { background: var(--bordeaux); }
+
+  .wrap { max-width: 960px; margin: 0 auto; }
+  .wrap-lg { max-width: 1100px; margin: 0 auto; }
+  .wrap-sm { max-width: 800px; margin: 0 auto; }
+
+  .eyebrow {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(207,196,191,0.7);
+  }
+  .eyebrow .num { font-family: ui-monospace, monospace; color: rgba(207,196,191,0.5); }
+  .eyebrow .line { height: 1px; width: 32px; background: var(--hairline); }
+
+  h2 {
+    margin-top: 32px;
+    font-weight: 500;
+    line-height: 1.15;
+    font-size: 40px;
+    text-wrap: balance;
+  }
+  @media (min-width: 768px) { h2 { font-size: 56px; } }
+  h2.small { font-size: 34px; }
+  @media (min-width: 768px) { h2.small { font-size: 46px; } }
+
+  p.lead {
+    margin-top: 24px;
+    max-width: 560px;
+    font-size: 18px;
+    color: var(--bone-dim);
+  }
+
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  .reveal.d1 { transition-delay: 0.08s; }
+  .reveal.d2 { transition-delay: 0.16s; }
+  .reveal.d3 { transition-delay: 0.24s; }
+
+  /* grid cards */
+  .grid-2 { display: grid; gap: 16px; margin-top: 64px; grid-template-columns: 1fr; }
+  @media (min-width: 768px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+  .card {
+    padding: 28px;
+    border-radius: 16px;
+  }
+  .card .card-title { font-size: 15px; font-weight: 500; }
+  .card .card-detail { margin-top: 6px; font-size: 14px; color: var(--bone-dim); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 64px; }
+  .chip { padding: 12px 24px; border-radius: 999px; font-size: 14px; }
+
+  .panels {
+    margin-top: 64px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--hairline);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  @media (min-width: 768px) { .panels { grid-template-columns: repeat(4, 1fr); } }
+  .panel {
+    background: var(--bordeaux-deep);
+    padding: 24px;
+    min-height: 132px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .panel:first-child { grid-column: span 2; }
+  .panel .idx { font-family: ui-monospace, monospace; font-size: 11px; color: rgba(207,196,191,0.5); }
+  .panel .name { font-size: 15px; font-weight: 500; }
+
+  table.compare { width: 100%; margin-top: 64px; border-radius: 16px; overflow: hidden; border-collapse: collapse; }
+  table.compare th, table.compare td { padding: 20px 28px; text-align: left; border-bottom: 1px solid var(--hairline); font-size: 16px; }
+  table.compare th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.2em; color: rgba(207,196,191,0.6); font-weight: 400;}
+  table.compare tr:last-child td { border-bottom: none; }
+  table.compare td.dim { color: var(--bone-dim); }
+  table.compare td.strong { font-weight: 500; }
+
+  .two-col { display: grid; gap: 64px; margin-top: 0; }
+  @media (min-width: 768px) { .two-col { grid-template-columns: 1fr 1fr; align-items: center; } }
+  .profile-card { padding: 32px; border-radius: 16px; }
+  .profile-row { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--hairline); font-size: 15px; }
+  .profile-row:last-child { border-bottom: none; }
+  .profile-row .arrow { color: rgba(207,196,191,0.5); }
+
+  .scenario { display: flex; align-items: center; gap: 20px; padding: 20px 28px; border-radius: 16px; margin-bottom: 12px; }
+  .scenario .idx { font-family: ui-monospace, monospace; font-size: 12px; color: rgba(207,196,191,0.5); }
+  .scenario .text { font-size: 16px; }
+
+  .report-card { max-width: 420px; margin: 64px auto 0; padding: 32px; border-radius: 16px; text-align: left; }
+  .report-row-1 { display: flex; justify-content: space-between; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(207,196,191,0.6); }
+  .bar { height: 8px; border-radius: 999px; background: var(--glass-strong); margin-top: 24px; }
+  .bar.w75 { width: 75%; }
+  .bar.w50 { width: 50%; margin-top: 12px; }
+  .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 32px; }
+  .swatch { height: 56px; border-radius: 8px; background: var(--glass-strong); }
+
+  .final {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; min-height: 80vh; padding: 160px 24px;
+  }
+  .final h2 { font-size: 44px; }
+  @media (min-width: 768px) { .final h2 { font-size: 68px; } }
+  .cta-btn {
+    margin-top: 40px;
+    display: inline-block;
+    background: var(--bone);
+    color: var(--bordeaux);
+    padding: 16px 32px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    transition: transform 0.3s ease;
+  }
+  .cta-btn:hover { transform: scale(1.03); }
+  .footer-note {
+    margin-top: 120px;
+    display: flex; align-items: center; gap: 24px;
+    font-size: 12px; color: rgba(207,196,191,0.5);
+  }
+  .footer-note .line { height: 1px; width: 24px; background: var(--hairline); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="floater glass" id="floatingNav">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" fill="none" width="16" height="16" style="flex-shrink:0">
+      <circle cx="20" cy="20" r="17.5" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5"/>
+      <path d="M20 20 L28 13.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="20" cy="20" r="2" fill="currentColor"/>
+    </svg>
+    <span>J-Calibrate</span>
+  </div>
+  <div class="nav-links">
+    <a href="#trade-gps">Trade GPS</a>
+    <a href="#decision-workspace">Workspace</a>
+    <a href="#risk-analysis">Risk</a>
+    <a href="#country-intelligence">Intelligence</a>
+    <a href="#reports">Reports</a>
+    <a href="#final-cta" class="nav-cta">Request Access</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-sticky" id="heroSticky">
+    <div class="hidden-field" id="hiddenField"></div>
+    <div class="spotlight-field" id="spotlightField"></div>
+    <div class="vignette"></div>
+    <div class="hero-logo" id="heroLogo">
+      <svg viewBox="0 0 40 40" fill="none">
+        <circle cx="20" cy="20" r="17.5" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+        <path d="M20 4.5 L20 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M20 20 L28 13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="20" cy="20" r="2" fill="currentColor"/>
+      </svg>
+      <span class="wordmark chrome-text">J-Calibrate</span>
+    </div>
+    <div class="scroll-cue" id="scrollCue">
+      <span class="label">Scroll to Explore</span>
+      <span class="arrow">↓</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="block bg-void">
+  <div class="wrap">
+    <div class="eyebrow reveal"><span class="num">02</span><span class="line"></span><span>The Problem</span></div>
+    <h2 class="reveal d1">Your ERP tells you what happened.<br><span style="color:var(--bone-dim)">It has never told you what to do next.</span></h2>
+    <p class="lead reveal d2">Every international trade decision — a new supplier, a new corridor, a currency exposure — is still made the same way: in spreadsheets, in meetings, on instinct. The data exists. The judgment doesn't have anywhere to live.</p>
+  </div>
+</section>
+
+<!-- ERP COMPARISON -->
+<section class="block bg-bordeaux">
+  <div class="wrap-lg">
+    <div class="eyebrow reveal"><span class="num">03</span><span class="line"></span><span>A Different Layer</span></div>
+    <h2 class="reveal d1">ERP systems manage operations.<br>J-Calibrate manages decisions.</h2>
+    <table class="compare glass reveal d2">
+      <tr><th></th><th>ERP</th><th class="chrome-text" style="font-weight:500">J-Calibrate</th></tr>
+      <tr><td class="dim">Manages</td><td class="dim">Operations</td><td class="strong">Decisions</td></tr>
+      <tr><td class="dim">Shows</td><td class="dim">Records</td><td class="strong">Consequences</td></tr>
+      <tr><td class="dim">Looks</td><td class="dim">Backward</td><td class="strong">Forward</td></tr>
+      <tr><td class="dim">Answers</td><td class="dim">What happened</td><td class="strong">What to do</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- TRADE GPS -->
+<section class="block bg-void" id="trade-gps">
+  <div class="wrap-lg">
+    <div class="eyebrow reveal"><span class="num">04</span><span class="line"></span><span>Trade GPS</span></div>
+    <h2 class="small reveal d1">A strategic navigation layer, always watching.</h2>
+    <p class="lead reveal d2">Trade GPS continuously monitors your company's activity against the state of world trade, and surfaces what deserves attention.</p>
+    <div class="grid-2">
+      <div class="card glass reveal"><div class="card-title">New Countries</div><div class="card-detail">Emerging corridors worth entering</div></div>
+      <div class="card glass reveal d1"><div class="card-title">New Suppliers</div><div class="card-detail">Alternatives before disruption hits</div></div>
+      <div class="card glass reveal d2"><div class="card-title">Alternative Logistics</div><div class="card-detail">Routes that quietly got cheaper</div></div>
+      <div class="card glass reveal d3"><div class="card-title">Emerging Opportunities</div><div class="card-detail">Demand shifts, early</div></div>
+      <div class="card glass reveal"><div class="card-title">Growing Risks</div><div class="card-detail">Exposure building before it's visible</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DECISION WORKSPACE -->
+<section class="block bg-bordeaux" id="decision-workspace">
+  <div class="wrap-lg">
+    <div class="eyebrow reveal"><span class="num">05</span><span class="line"></span><span>Decision Workspace</span></div>
+    <h2 class="small reveal d1">Every important decision becomes a workspace.</h2>
+    <p class="lead reveal d2">One place to open a decision, hold the evidence, and close it — with the whole team, and the whole picture, in view.</p>
+    <div class="panels reveal">
+      <div class="panel"><span class="idx">01</span><span class="name">Risk Analysis</span></div>
+      <div class="panel"><span class="idx">02</span><span class="name">Financial Impact</span></div>
+      <div class="panel"><span class="idx">03</span><span class="name">Alternatives</span></div>
+      <div class="panel"><span class="idx">04</span><span class="name">AI Insights</span></div>
+      <div class="panel"><span class="idx">05</span><span class="name">Evidence</span></div>
+      <div class="panel"><span class="idx">06</span><span class="name">Team Comments</span></div>
+      <div class="panel"><span class="idx">07</span><span class="name">Approval Flow</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- RISK ANALYSIS -->
+<section class="block bg-void" id="risk-analysis">
+  <div class="wrap">
+    <div class="eyebrow reveal"><span class="num">06</span><span class="line"></span><span>Risk Analysis</span></div>
+    <h2 class="small reveal d1">Risk, classified — not just flagged.</h2>
+    <p class="lead reveal d2">Every decision is scored across the categories that actually move outcomes in international trade.</p>
+    <div class="chips reveal">
+      <span class="chip glass">Political</span>
+      <span class="chip glass">Economic</span>
+      <span class="chip glass">Currency</span>
+      <span class="chip glass">Compliance</span>
+      <span class="chip glass">Supplier</span>
+      <span class="chip glass">Operational</span>
+      <span class="chip glass">Logistics</span>
+    </div>
+  </div>
+</section>
+
+<!-- COUNTRY INTELLIGENCE -->
+<section class="block bg-bordeaux" id="country-intelligence">
+  <div class="wrap-lg two-col">
+    <div>
+      <div class="eyebrow reveal"><span class="num">07</span><span class="line"></span><span>Country Intelligence</span></div>
+      <h2 class="small reveal d1">Not statistics. Consequences.</h2>
+      <p class="lead reveal d2">Every country profile answers a commercial question: what does this mean for a shipment, a contract, a payment — not a GDP chart.</p>
+    </div>
+    <div class="profile-card glass reveal d1">
+      <div class="report-row-1"><span>Profile</span><span style="font-family:ui-monospace,monospace">Commercial View</span></div>
+      <div style="margin-top:24px">
+        <div class="profile-row"><span>Payment reliability outlook</span><span class="arrow">→</span></div>
+        <div class="profile-row"><span>Currency &amp; repatriation risk</span><span class="arrow">→</span></div>
+        <div class="profile-row"><span>Customs friction, by port</span><span class="arrow">→</span></div>
+        <div class="profile-row"><span>Contract enforceability</span><span class="arrow">→</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRADE SIMULATION -->
+<section class="block bg-void">
+  <div class="wrap">
+    <div class="eyebrow reveal"><span class="num">08</span><span class="line"></span><span>Trade Simulation</span></div>
+    <h2 class="small reveal d1">&ldquo;What happens if&hellip;&rdquo;</h2>
+    <p class="lead reveal d2">Not a prediction. A strategic simulation of what your decision actually costs, in every direction it could go.</p>
+    <div style="margin-top:64px">
+      <div class="scenario glass reveal"><span class="idx">01</span><span class="text">A key supplier's country enters sanctions</span></div>
+      <div class="scenario glass reveal d1"><span class="idx">02</span><span class="text">A currency moves 15% against you</span></div>
+      <div class="scenario glass reveal d2"><span class="idx">03</span><span class="text">A shipping lane closes for a quarter</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- REPORTS -->
+<section class="block bg-bordeaux" id="reports" style="text-align:center">
+  <div class="wrap">
+    <div class="eyebrow reveal" style="justify-content:center"><span class="num">09</span><span class="line"></span><span>Reports</span></div>
+    <h2 class="small reveal d1">Board-ready, the moment the decision closes.</h2>
+    <p class="lead reveal d2" style="margin-left:auto;margin-right:auto">Every workspace resolves into a presentation-ready report — written for a boardroom, not a database.</p>
+    <div class="report-card glass reveal d3">
+      <div class="report-row-1"><span>Q3 Decision Report</span><span style="font-family:ui-monospace,monospace">Final</span></div>
+      <div class="bar w75"></div>
+      <div class="bar w50"></div>
+      <div class="swatches"><div class="swatch"></div><div class="swatch"></div><div class="swatch"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY & AI -->
+<section class="block bg-void">
+  <div class="wrap-lg">
+    <div class="eyebrow reveal"><span class="num">10</span><span class="line"></span><span>Security &amp; AI</span></div>
+    <h2 class="small reveal d1">AI you never have to think about.</h2>
+    <p class="lead reveal d2">It's not a chat window. It's underneath every workspace, every simulation, every report — so the platform simply understands your business.</p>
+    <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <div class="card glass reveal"><div class="card-title">Encrypted in transit and at rest</div><div class="card-detail">Enterprise-grade by default</div></div>
+      <div class="card glass reveal d1"><div class="card-title">Role-based access</div><div class="card-detail">Every workspace, every field</div></div>
+      <div class="card glass reveal d2"><div class="card-title">Full audit trail</div><div class="card-detail">Who decided, and on what evidence</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final bg-bordeaux" id="final-cta">
+  <div class="reveal">
+    <svg viewBox="0 0 40 40" fill="none" width="40" height="40" style="color:var(--bone-dim)">
+      <circle cx="20" cy="20" r="17.5" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>
+      <path d="M20 4.5 L20 11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M20 20 L28 13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="20" cy="20" r="2" fill="currentColor"/>
+    </svg>
+  </div>
+  <h2 class="chrome-text reveal d1">Calibrate every decision.</h2>
+  <p class="lead reveal d2" style="margin-left:auto;margin-right:auto">For companies who move goods, capital, and risk across borders — and want to see it all clearly, before they commit.</p>
+  <a href="mailto:hello@j-calibrate.com" class="cta-btn reveal d3">Request Access</a>
+  <div class="footer-note">
+    <span id="year"></span>
+    <span class="line"></span>
+    <span>Enterprise Decision Intelligence</span>
+  </div>
+</section>
+
+<script>
+  document.getElementById('year').textContent = '© ' + new Date().getFullYear() + ' J-Calibrate';
+
+  // Build the hidden text grid (84 cells) once, reused by both layers
+  var PHRASE = 'Calibrate Every Decision';
+  var hidden = document.getElementById('hiddenField');
+  var spotlight = document.getElementById('spotlightField');
+  var html = '';
+  for (var i = 0; i < 84; i++) html += '<span>' + PHRASE + '</span>';
+  hidden.innerHTML = html;
+  spotlight.innerHTML = html;
+
+  // Mouse spotlight — direct style writes, no framework, no re-render cost
+  var heroSection = document.getElementById('hero');
+  window.addEventListener('mousemove', function (e) {
+    var rect = heroSection.getBoundingClientRect();
+    var x = e.clientX - rect.left;
+    var y = e.clientY - rect.top;
+    spotlight.style.setProperty('--mx', x + 'px');
+    spotlight.style.setProperty('--my', y + 'px');
+  });
+
+  // Scroll-driven hero: logo push -> shrink -> rise, nav crossfade in
+  var heroLogo = document.getElementById('heroLogo');
+  var scrollCue = document.getElementById('scrollCue');
+  var nav = document.getElementById('floatingNav');
+  var heroEl = document.getElementById('hero');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function mapRange(v, inMin, inMax, outMin, outMax) {
+    var t = clamp((v - inMin) / (inMax - inMin), 0, 1);
+    return lerp(outMin, outMax, t);
+  }
+
+  var navRevealed = false;
+
+  function onScroll() {
+    var rect = heroEl.getBoundingClientRect();
+    var total = heroEl.offsetHeight - window.innerHeight;
+    var scrolled = -rect.top;
+    var p = clamp(scrolled / total, 0, 1); // 0 -> 1 across hero's own scroll range
+
+    if (!reduced) {
+      var scale, translateY, opacity;
+      if (p < 0.1) { scale = mapRange(p, 0, 0.1, 1, 1.06); }
+      else if (p < 0.4) { scale = mapRange(p, 0.1, 0.4, 1.06, 0.42); }
+      else { scale = mapRange(p, 0.4, 0.62, 0.42, 0.3); }
+
+      translateY = p < 0.1 ? mapRange(p, 0, 0.1, 0, -6) : mapRange(p, 0.1, 0.62, -6, -320);
+      opacity = mapRange(p, 0.35, 0.55, 1, 0);
+
+      heroLogo.style.transform = 'translateY(' + translateY + 'px) scale(' + scale + ')';
+      heroLogo.style.opacity = opacity;
+
+      scrollCue.style.opacity = mapRange(p, 0, 0.08, 1, 0);
+    }
+
+    var shouldReveal = p > 0.58;
+    if (shouldReveal !== navRevealed) {
+      navRevealed = shouldReveal;
+      nav.classList.toggle('visible', navRevealed);
+    }
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Section reveal on view
+  var revealEls = document.querySelectorAll('.reveal');
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) entry.target.classList.add('in');
+    });
+  }, { threshold: 0.3 });
+  revealEls.forEach(function (el) { io.observe(el); });
+</script>
+
+</body>
+</html>
